@@ -1,0 +1,25 @@
+# Environment files with real secrets
+api.env
+.env
+.env.*
+!api.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.venv/
+venv/
+
+# ngrok
+ngrok
+ngrok.yml
+.ngrok2/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

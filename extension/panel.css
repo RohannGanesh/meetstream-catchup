@@ -1,0 +1,388 @@
+/* Meet Copilot side panel — MeetStream dark/orange smoky-glass theme */
+
+:root {
+  --mc-bg: #0a0a0a;
+  --mc-bg-alt: rgba(255, 255, 255, 0.06);
+  --mc-text: #ffffff;
+  --mc-text-dim: #b3b3b3;
+  --mc-accent: #ff6b35;
+  --mc-accent-hover: #ff8259;
+  --mc-border: rgba(255, 255, 255, 0.09);
+  --mc-radius: 16px;
+  --mc-radius-sm: 10px;
+}
+
+#mc-panel,
+#mc-panel * {
+  box-sizing: border-box;
+}
+
+/* An author `display` rule (e.g. `display: flex` on .mc-menu-dropdown,
+   .mc-setup, .mc-main) always beats the browser's own `[hidden] { display:
+   none }` UA rule, regardless of selector specificity — so anything toggled
+   via the `hidden` attribute/property needs this to actually disappear. */
+#mc-panel [hidden] {
+  display: none !important;
+}
+
+#mc-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 360px;
+  max-width: 90vw;
+  /* Slight orange glow bleeding down from the toggle tab, over a black glass gradient. */
+  background:
+    radial-gradient(130% 55% at 100% 0%, rgba(255, 107, 53, 0.16) 0%, rgba(255, 107, 53, 0) 60%),
+    linear-gradient(165deg, rgba(10, 10, 10, 0.86) 0%, rgba(24, 13, 8, 0.86) 50%, rgba(8, 8, 8, 0.9) 100%);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  color: var(--mc-text);
+  border-left: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius) 0 0 var(--mc-radius);
+  box-shadow: -6px 0 28px rgba(0, 0, 0, 0.55);
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: "Google Sans", Roboto, Arial, sans-serif;
+  font-size: 13px;
+  /* Hidden by default — only slides in when the user opens the toggle tab. */
+  transform: translateX(100%);
+  transition: transform 0.28s ease;
+}
+
+#mc-panel.mc-open {
+  transform: translateX(0);
+}
+
+#mc-toggle-btn {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 64px;
+  background: var(--mc-accent);
+  color: #0a0a0a;
+  border: none;
+  border-radius: 14px 0 0 14px;
+  cursor: pointer;
+  z-index: 2147483001;
+  transition: right 0.28s ease, background 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
+  box-shadow: -3px 0 10px rgba(0, 0, 0, 0.35);
+}
+
+#mc-toggle-btn:hover {
+  background: var(--mc-accent-hover);
+}
+
+#mc-toggle-btn.mc-open {
+  right: 360px;
+}
+
+.mc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--mc-border);
+  flex-shrink: 0;
+}
+
+.mc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mc-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--mc-text);
+  min-width: 0;
+}
+
+.mc-title-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mc-title-main {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--mc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mc-title-sub {
+  margin-top: 3px;
+  padding-left: 6px;
+  border-left: 2px solid var(--mc-accent);
+  font-size: 10px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  color: var(--mc-text);
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mc-text-dim);
+  flex-shrink: 0;
+}
+
+.mc-dot.mc-connecting {
+  background: var(--mc-accent);
+}
+
+.mc-dot.mc-connected {
+  background: #34a853;
+}
+
+.mc-dot.mc-disconnected {
+  background: #ea4335;
+}
+
+.mc-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--mc-text-dim);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px 8px;
+  border-radius: var(--mc-radius-sm);
+  line-height: 1;
+}
+
+.mc-icon-btn:hover {
+  background: var(--mc-bg-alt);
+  color: var(--mc-accent);
+}
+
+/* ---- Overflow menu (retry / manual bot ID) ---- */
+
+.mc-menu-wrap {
+  position: relative;
+}
+
+.mc-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 200px;
+  background: rgba(20, 14, 10, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 2147483002;
+}
+
+.mc-menu-item {
+  background: transparent;
+  border: none;
+  color: var(--mc-text);
+  text-align: left;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mc-menu-item:hover {
+  background: var(--mc-bg-alt);
+  color: var(--mc-accent);
+}
+
+.mc-manual-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px 6px 2px 6px;
+  border-top: 1px solid var(--mc-border);
+  margin-top: 4px;
+}
+
+.mc-manual-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--mc-bg-alt);
+  border: 1px solid var(--mc-border);
+  color: var(--mc-text);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  outline: none;
+}
+
+.mc-manual-input:focus {
+  border-color: var(--mc-accent);
+}
+
+.mc-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mc-setup {
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mc-setup-text {
+  color: var(--mc-text-dim);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.mc-btn {
+  background: var(--mc-accent);
+  color: #0a0a0a;
+  border: none;
+  border-radius: var(--mc-radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mc-btn:hover {
+  background: var(--mc-accent-hover);
+}
+
+.mc-btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.mc-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mc-section {
+  padding: 14px;
+  border-bottom: 1px solid var(--mc-border);
+}
+
+.mc-section-title {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mc-accent);
+}
+
+.mc-summary {
+  line-height: 1.5;
+  color: var(--mc-text);
+  white-space: pre-wrap;
+}
+
+.mc-summary-heading {
+  display: inline-block;
+  margin-top: 10px;
+  font-weight: 700;
+  color: var(--mc-accent);
+}
+
+.mc-summary-heading:first-child {
+  margin-top: 0;
+}
+
+.mc-updated {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--mc-text-dim);
+}
+
+.mc-transcript-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-bottom: none;
+}
+
+.mc-transcript {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.mc-transcript::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mc-transcript::-webkit-scrollbar-thumb {
+  background: var(--mc-accent);
+  border-radius: 3px;
+}
+
+.mc-empty {
+  color: var(--mc-text-dim);
+  font-style: italic;
+}
+
+.mc-entry {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: var(--mc-bg-alt);
+  border-radius: var(--mc-radius-sm);
+}
+
+.mc-entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.mc-speaker {
+  font-weight: 600;
+  color: var(--mc-accent);
+  font-size: 12px;
+}
+
+.mc-timestamp {
+  color: var(--mc-text-dim);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.mc-entry-text {
+  color: var(--mc-text);
+  line-height: 1.4;
+}

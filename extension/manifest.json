@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Meet Copilot — Live Summary & Transcript",
+  "version": "1.2.0",
+  "description": "Adds a hidden slide-in panel with a live AI summary and full transcript on Google Meet, so late joiners can catch up instantly.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "wss://*.ngrok-free.dev/*",
+    "https://api.meetstream.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["config.js", "content.js"],
+      "css": ["panel.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
